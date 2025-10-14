@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculator Test - EnergyAware</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="frontend/css/custom.css">
+</head>
+<body>
+    <div class="container py-5">
+        <div class="text-center mb-5">
+            <h1 class="display-4 fw-bold text-primary">
+                <i class="bi bi-calculator-fill me-3"></i>
+                Carbon Calculator Test
+            </h1>
+            <p class="lead text-muted">Testing the carbon footprint calculator</p>
+        </div>
+
+        <!-- Simple Test Form -->
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-body p-4">
+                        <h3 class="text-center mb-4">Simple Carbon Calculator Test</h3>
+                        
+                        <form id="test-calculator-form">
+                            <div class="mb-3">
+                                <label class="form-label">Transportation Type</label>
+                                <select class="form-select" name="transportation_type" required>
+                                    <option value="">Select your primary transportation</option>
+                                    <option value="car_heavy">Drive everywhere (20+ miles/day)</option>
+                                    <option value="car_moderate">Drive regularly (10-20 miles/day)</option>
+                                    <option value="car_light">Drive occasionally (<10 miles/day)</option>
+                                    <option value="public">Use public transportation</option>
+                                    <option value="walk_bike">Walk, bike, or work from home</option>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Home Size</label>
+                                <select class="form-select" name="home_size" required>
+                                    <option value="">Select home size</option>
+                                    <option value="small">Small (1-2 bedrooms)</option>
+                                    <option value="medium">Medium (3-4 bedrooms)</option>
+                                    <option value="large">Large (5+ bedrooms)</option>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Diet Type</label>
+                                <select class="form-select" name="diet_type" required>
+                                    <option value="">Select your diet</option>
+                                    <option value="vegan">Vegan (no animal products)</option>
+                                    <option value="vegetarian">Vegetarian (no meat)</option>
+                                    <option value="low_meat">Low meat (meat 1-2 times/week)</option>
+                                    <option value="moderate_meat">Moderate meat (meat 3-4 times/week)</option>
+                                    <option value="high_meat">High meat (meat daily)</option>
+                                </select>
+                            </div>
+
+                            <div class="text-center">
+                                <button type="submit" class="btn btn-primary btn-lg">
+                                    <i class="bi bi-calculator me-2"></i>Calculate My Footprint
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results -->
+        <div id="results" class="row mt-4" style="display: none;">
+            <div class="col-md-8 mx-auto">
+                <div class="card">
+                    <div class="card-body">
+                        <h4>Your Carbon Footprint Results</h4>
+                        <div id="results-content"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Debug Info -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>Debug Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="debug-info">
+                            <p>JavaScript loaded: <span id="js-status" class="text-muted">Checking...</span></p>
+                            <p>Form found: <span id="form-status" class="text-muted">Checking...</span></p>
+                            <p>Data manager: <span id="data-status" class="text-muted">Checking...</span></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Application Scripts -->
+    <script src="frontend/js/data.js"></script>
+
+    <script>
+        // Debug information
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM loaded');
+            
+            // Check JavaScript status
+            document.getElementById('js-status').textContent = '✅ Loaded';
+            document.getElementById('js-status').className = 'text-success';
+            
+            // Check form
+            const form = document.getElementById('test-calculator-form');
+            if (form) {
+                document.getElementById('form-status').textContent = '✅ Found';
+                document.getElementById('form-status').className = 'text-success';
+            } else {
+                document.getElementById('form-status').textContent = '❌ Not found';
+                document.getElementById('form-status').className = 'text-danger';
+            }
+            
+            // Check data manager
+            if (window.dataManager) {
+                document.getElementById('data-status').textContent = '✅ Available';
+                document.getElementById('data-status').className = 'text-success';
+            } else {
+                document.getElementById('data-status').textContent = '❌ Not available';
+                document.getElementById('data-status').className = 'text-danger';
+            }
+        });
+
+        // Simple calculation function
+        function calculateCarbonFootprint(data) {
+            let totalCO2 = 0;
+            
+            // Transportation
+            const transportFactors = {
+                'car_heavy': 8000,
+                'car_moderate': 5000,
+                'car_light': 2000,
+                'public': 1000,
+                'walk_bike': 0
+            };
+            totalCO2 += transportFactors[data.transportation_type] || 0;
+            
+            // Home
+            const homeFactors = {
+                'small': 2000,
+                'medium': 4000,
+                'large': 6000
+            };
+            totalCO2 += homeFactors[data.home_size] || 0;
+            
+            // Diet
+            const dietFactors = {
+                'vegan': 1500,
+                'vegetarian': 2500,
+                'low_meat': 3300,
+                'moderate_meat': 4500,
+                'high_meat': 7200
+            };
+            totalCO2 += dietFactors[data.diet_type] || 0;
+            
+            // Calculate score (lower CO2 = higher score)
+            let score = 100 - Math.min(totalCO2 / 200, 100);
+            if (score < 0) score = 0;
+            
+            return {
+                totalCO2: Math.round(totalCO2),
+                score: Math.round(score),
+                breakdown: {
+                    transportation: Math.round(transportFactors[data.transportation_type] || 0),
+                    home: Math.round(homeFactors[data.home_size] || 0),
+                    diet: Math.round(dietFactors[data.diet_type] || 0)
+                },
+                recommendations: generateRecommendations(totalCO2)
+            };
+        }
+        
+        function generateRecommendations(totalCO2) {
+            const recommendations = [];
+            
+            if (totalCO2 > 15000) {
+                recommendations.push('Consider reducing meat consumption');
+                recommendations.push('Use public transportation more often');
+                recommendations.push('Switch to energy-efficient appliances');
+            } else if (totalCO2 > 10000) {
+                recommendations.push('Try carpooling or biking to work');
+                recommendations.push('Unplug electronics when not in use');
+                recommendations.push('Consider renewable energy options');
+            } else {
+                recommendations.push('Great job! You\'re already energy conscious');
+                recommendations.push('Share your tips with friends and family');
+            }
+            
+            return recommendations;
+        }
+
+        // Form submission
+        document.getElementById('test-calculator-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            console.log('Form submitted');
+            
+            const formData = new FormData(this);
+            const data = {};
+            for (let [key, value] of formData.entries()) {
+                data[key] = value;
+            }
+            
+            console.log('Form data:', data);
+            
+            // Check if all fields are filled
+            const requiredFields = ['transportation_type', 'home_size', 'diet_type'];
+            const missingFields = requiredFields.filter(field => !data[field]);
+            
+            if (missingFields.length > 0) {
+                alert('Please fill in all required fields: ' + missingFields.join(', '));
+                return;
+            }
+            
+            // Calculate result
+            const result = calculateCarbonFootprint(data);
+            console.log('Calculation result:', result);
+            
+            // Display results
+            displayResults(result);
+        });
+        
+        function displayResults(result) {
+            const resultsDiv = document.getElementById('results');
+            const contentDiv = document.getElementById('results-content');
+            
+            const scoreClass = result.score >= 80 ? 'text-success' : result.score >= 60 ? 'text-warning' : 'text-danger';
+            
+            contentDiv.innerHTML = `
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="text-center p-3 bg-light rounded mb-3">
+                            <h2 class="${scoreClass} mb-1">${result.score}/100</h2>
+                            <p class="text-muted">Your Score</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="text-center p-3 bg-light rounded mb-3">
+                            <h2 class="text-info mb-1">${result.totalCO2} kg</h2>
+                            <p class="text-muted">CO2 per year</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <h5>Breakdown:</h5>
+                <div class="row g-3 mb-4">
+                    <div class="col-4">
+                        <div class="text-center p-2 border rounded">
+                            <h6 class="text-primary">Transportation</h6>
+                            <p class="mb-0">${result.breakdown.transportation} kg</p>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="text-center p-2 border rounded">
+                            <h6 class="text-success">Home</h6>
+                            <p class="mb-0">${result.breakdown.home} kg</p>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="text-center p-2 border rounded">
+                            <h6 class="text-warning">Diet</h6>
+                            <p class="mb-0">${result.breakdown.diet} kg</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <h5>Recommendations:</h5>
+                <ul>
+                    ${result.recommendations.map(rec => `<li>${rec}</li>`).join('')}
+                </ul>
+            `;
+            
+            resultsDiv.style.display = 'block';
+            resultsDiv.scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>

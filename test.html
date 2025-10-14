@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EnergyAware - Test Page</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="frontend/css/custom.css">
+</head>
+<body>
+    <div class="container py-5">
+        <div class="text-center mb-5">
+            <h1 class="display-4 fw-bold text-primary">
+                <i class="bi bi-lightning-charge-fill me-3"></i>
+                EnergyAware Test Page
+            </h1>
+            <p class="lead text-muted">Testing the energy awareness platform</p>
+        </div>
+
+        <!-- Test Buttons -->
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card h-100">
+                    <div class="card-body text-center">
+                        <div class="solar-theme rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                            <i class="bi bi-book fs-1"></i>
+                        </div>
+                        <h5>Test Education Hub</h5>
+                        <p class="text-muted">Test the educational content and articles</p>
+                        <button class="btn btn-primary" onclick="testEducation()">Test Education</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card h-100">
+                    <div class="card-body text-center">
+                        <div class="wind-theme rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                            <i class="bi bi-calculator fs-1"></i>
+                        </div>
+                        <h5>Test Calculator</h5>
+                        <p class="text-muted">Test the carbon footprint calculator</p>
+                        <button class="btn btn-primary" onclick="testCalculator()">Test Calculator</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card h-100">
+                    <div class="card-body text-center">
+                        <div class="hydro-theme rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                            <i class="bi bi-person-plus fs-1"></i>
+                        </div>
+                        <h5>Test Authentication</h5>
+                        <p class="text-muted">Test user registration and login</p>
+                        <button class="btn btn-primary" onclick="testAuth()">Test Auth</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Test Results -->
+        <div class="row mt-5">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>Test Results</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="test-results">
+                            <p class="text-muted">Run tests to see results here...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Links -->
+        <div class="row mt-4">
+            <div class="col-12 text-center">
+                <h5>Quick Navigation</h5>
+                <div class="d-flex justify-content-center gap-3 flex-wrap">
+                    <a href="index.html" class="btn btn-outline-primary">
+                        <i class="bi bi-house me-2"></i>Main App
+                    </a>
+                    <button class="btn btn-outline-success" onclick="createTestUser()">
+                        <i class="bi bi-person-plus me-2"></i>Create Test User
+                    </button>
+                    <button class="btn btn-outline-info" onclick="checkLocalStorage()">
+                        <i class="bi bi-database me-2"></i>Check Data
+                    </button>
+                    <button class="btn btn-outline-warning" onclick="clearTestData()">
+                        <i class="bi bi-trash me-2"></i>Clear Data
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Application Scripts -->
+    <script src="frontend/js/data.js"></script>
+    <script src="frontend/js/app.js"></script>
+    <script src="frontend/js/pages/education.js"></script>
+    <script src="frontend/js/pages/calculator.js"></script>
+
+    <script>
+        function addTestResult(message, type = 'info') {
+            const results = document.getElementById('test-results');
+            const resultDiv = document.createElement('div');
+            resultDiv.className = `alert alert-${type} alert-dismissible fade show`;
+            resultDiv.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            results.appendChild(resultDiv);
+        }
+
+        function testEducation() {
+            addTestResult('Testing Education Hub...', 'info');
+            
+            try {
+                // Test education page creation
+                const educationPage = new EducationPage();
+                addTestResult('✅ Education Hub initialized successfully', 'success');
+                
+                // Test content loading
+                if (educationPage.content && educationPage.content.length > 0) {
+                    addTestResult(`✅ Loaded ${educationPage.content.length} educational articles`, 'success');
+                } else {
+                    addTestResult('⚠️ No educational content loaded', 'warning');
+                }
+            } catch (error) {
+                addTestResult(`❌ Education Hub test failed: ${error.message}`, 'danger');
+            }
+        }
+
+        function testCalculator() {
+            addTestResult('Testing Calculator...', 'info');
+            
+            try {
+                // Test calculator page creation
+                const calculatorPage = new CalculatorPage();
+                addTestResult('✅ Calculator initialized successfully', 'success');
+                
+                // Test calculation
+                const testData = {
+                    mode: 'simple',
+                    data: {
+                        transportation_type: 'car_moderate',
+                        flying_frequency: 'rarely',
+                        home_size: 'medium',
+                        energy_efficiency: 'average',
+                        diet_type: 'moderate_meat',
+                        food_waste: 'some'
+                    }
+                };
+                
+                dataManager.calculateCarbonFootprint(testData).then(response => {
+                    if (response.success) {
+                        addTestResult(`✅ Calculator test passed - Score: ${response.result.score}/100`, 'success');
+                    } else {
+                        addTestResult('❌ Calculator calculation failed', 'danger');
+                    }
+                }).catch(error => {
+                    addTestResult(`❌ Calculator test failed: ${error.message}`, 'danger');
+                });
+                
+            } catch (error) {
+                addTestResult(`❌ Calculator test failed: ${error.message}`, 'danger');
+            }
+        }
+
+        function testAuth() {
+            addTestResult('Testing Authentication...', 'info');
+            
+            try {
+                // Test mock registration
+                const testUser = {
+                    name: 'Test User',
+                    email: 'test@example.com',
+                    age: '26-35',
+                    state: 'California',
+                    password: 'password123'
+                };
+                
+                dataManager.mockRegisterUser(testUser).then(response => {
+                    if (response.success) {
+                        addTestResult('✅ User registration test passed', 'success');
+                        
+                        // Test login
+                        return dataManager.mockLoginUser(testUser.email, testUser.password);
+                    } else {
+                        addTestResult('❌ User registration test failed', 'danger');
+                        throw new Error('Registration failed');
+                    }
+                }).then(response => {
+                    if (response.success) {
+                        addTestResult('✅ User login test passed', 'success');
+                    } else {
+                        addTestResult('❌ User login test failed', 'danger');
+                    }
+                }).catch(error => {
+                    addTestResult(`❌ Authentication test failed: ${error.message}`, 'danger');
+                });
+                
+            } catch (error) {
+                addTestResult(`❌ Authentication test failed: ${error.message}`, 'danger');
+            }
+        }
+
+        function createTestUser() {
+            const testUser = {
+                name: 'Test User',
+                email: 'test@example.com',
+                age: '26-35',
+                state: 'California',
+                password: 'password123'
+            };
+            
+            try {
+                const result = dataManager.mockRegisterUser(testUser);
+                if (result.success) {
+                    addTestResult('✅ Test user created successfully', 'success');
+                } else {
+                    addTestResult('❌ Failed to create test user', 'danger');
+                }
+            } catch (error) {
+                addTestResult(`❌ Error creating test user: ${error.message}`, 'danger');
+            }
+        }
+
+        function checkLocalStorage() {
+            addTestResult('Checking localStorage...', 'info');
+            
+            const keys = Object.keys(localStorage);
+            addTestResult(`Found ${keys.length} localStorage items:`, 'info');
+            
+            keys.forEach(key => {
+                if (key.startsWith('energyaware_')) {
+                    try {
+                        const data = JSON.parse(localStorage.getItem(key));
+                        addTestResult(`📄 ${key}: ${JSON.stringify(data).substring(0, 100)}...`, 'secondary');
+                    } catch (e) {
+                        addTestResult(`📄 ${key}: ${localStorage.getItem(key).substring(0, 100)}...`, 'secondary');
+                    }
+                }
+            });
+        }
+
+        function clearTestData() {
+            if (confirm('Are you sure you want to clear all test data?')) {
+                const keys = Object.keys(localStorage);
+                keys.forEach(key => {
+                    if (key.startsWith('energyaware_')) {
+                        localStorage.removeItem(key);
+                    }
+                });
+                addTestResult('✅ All test data cleared', 'success');
+            }
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            addTestResult('🚀 Test page loaded successfully', 'success');
+            addTestResult('Click the test buttons above to verify functionality', 'info');
+        });
+    </script>
+</body>
+</html>
